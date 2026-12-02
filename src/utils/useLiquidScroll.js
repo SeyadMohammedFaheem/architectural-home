@@ -94,10 +94,22 @@ export function useLiquidScroll(dependencyKey) {
 
         const op = current.opacity < 0.005 ? 0 : current.opacity > 0.995 ? 1 : current.opacity;
         const bl = current.blur < 0.1 ? 0 : current.blur;
+        const nextOpacity = op.toFixed(3);
+        const nextTransform = `translate3d(0, ${current.y.toFixed(2)}px, 0) scale(${current.scale.toFixed(4)})`;
+        const nextFilter = bl > 0 ? `blur(${bl.toFixed(2)}px)` : 'none';
 
-        el.style.opacity = op.toFixed(3);
-        el.style.transform = `translate3d(0, ${current.y.toFixed(2)}px, 0) scale(${current.scale.toFixed(4)})`;
-        el.style.filter = bl > 0 ? `blur(${bl.toFixed(2)}px)` : 'none';
+        if (current.lastOpacity !== nextOpacity) {
+          el.style.opacity = nextOpacity;
+          current.lastOpacity = nextOpacity;
+        }
+        if (current.lastTransform !== nextTransform) {
+          el.style.transform = nextTransform;
+          current.lastTransform = nextTransform;
+        }
+        if (current.lastFilter !== nextFilter) {
+          el.style.filter = nextFilter;
+          current.lastFilter = nextFilter;
+        }
       }
 
       rafId = requestAnimationFrame(update);

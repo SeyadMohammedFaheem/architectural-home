@@ -1,17 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import Navbar from './components/Navbar';
 import Carousel from './components/Carousel';
-import ShowcaseGrid from './components/ShowcaseGrid';
-import Testimonials from './components/Testimonials';
-import ResidencesPage from './components/ResidencesPage';
-import AboutPage from './components/AboutPage';
-import PropertyDetail from './components/PropertyDetail';
 import Footer from './components/Footer';
-import InquiryModal from './components/InquiryModal';
 import PageLoader, { RouteTransitionBar } from './components/PageLoader';
 import { PROPERTIES } from './data/properties';
 import { useLiquidScroll } from './utils/useLiquidScroll';
+
+const ShowcaseGrid = lazy(() => import('./components/ShowcaseGrid'));
+const Testimonials = lazy(() => import('./components/Testimonials'));
+const ResidencesPage = lazy(() => import('./components/ResidencesPage'));
+const AboutPage = lazy(() => import('./components/AboutPage'));
+const PropertyDetail = lazy(() => import('./components/PropertyDetail'));
+const InquiryModal = lazy(() => import('./components/InquiryModal'));
 
 function getRouteFromHash() {
   const hash = window.location.hash;
@@ -147,22 +148,28 @@ export default function App() {
       />
 
       {selectedProperty ? (
-        <PropertyDetail
-          property={selectedProperty}
-          allProperties={PROPERTIES}
-          onBack={openResidencesPage}
-          onSelectProperty={openProperty}
-          expandSource={expandSource}
-          onExpandDone={() => setExpandSource(null)}
-        />
+        <Suspense fallback={null}>
+          <PropertyDetail
+            property={selectedProperty}
+            allProperties={PROPERTIES}
+            onBack={openResidencesPage}
+            onSelectProperty={openProperty}
+            expandSource={expandSource}
+            onExpandDone={() => setExpandSource(null)}
+          />
+        </Suspense>
       ) : isResidencesPage ? (
-        <ResidencesPage onSelectProperty={openProperty} />
+        <Suspense fallback={null}>
+          <ResidencesPage onSelectProperty={openProperty} />
+        </Suspense>
       ) : isAboutPage ? (
-        <AboutPage
-          onOpenResidences={openResidencesPage}
-          onContact={() => setInquiryOpen(true)}
-          onSelectProperty={openProperty}
-        />
+        <Suspense fallback={null}>
+          <AboutPage
+            onOpenResidences={openResidencesPage}
+            onContact={() => setInquiryOpen(true)}
+            onSelectProperty={openProperty}
+          />
+        </Suspense>
       ) : (
         <main className="hero">
           <div className="hero-upper">
@@ -250,8 +257,10 @@ export default function App() {
             </div>
           </section>
 
-          <ShowcaseGrid onSelectProperty={openProperty} />
-          <Testimonials onSelectProperty={openProperty} />
+          <Suspense fallback={null}>
+            <ShowcaseGrid onSelectProperty={openProperty} />
+            <Testimonials onSelectProperty={openProperty} />
+          </Suspense>
         </>
       )}
 
@@ -261,10 +270,14 @@ export default function App() {
         onTop={() => lenisRef.current?.scrollTo(0, { duration: 1.2 })}
       />
 
-      <InquiryModal
-        open={inquiryOpen}
-        onClose={() => setInquiryOpen(false)}
-      />
+      {inquiryOpen && (
+        <Suspense fallback={null}>
+          <InquiryModal
+            open={inquiryOpen}
+            onClose={() => setInquiryOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

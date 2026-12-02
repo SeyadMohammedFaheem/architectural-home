@@ -2134,6 +2134,14 @@ img {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.card-hit-btn {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  text-align: left;
   cursor: pointer;
 }
 

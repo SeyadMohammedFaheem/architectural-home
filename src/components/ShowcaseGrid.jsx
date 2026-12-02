@@ -1,10 +1,10 @@
 import { PROPERTIES } from '../data/properties';
-import villaCurve from '../assets/villa-curve.jpg';
-import villaCantilever from '../assets/villa-cantilever.jpg';
-import villaTimber from '../assets/villa-timber.jpg';
-import villaCourtyard from '../assets/villa-courtyard.jpg';
-import villaInterior from '../assets/villa-interior.jpg';
-import villaTerrace from '../assets/villa-terrace.jpg';
+import villaCurve from '../assets/villa-curve.webp';
+import villaCantilever from '../assets/villa-cantilever.webp';
+import villaTimber from '../assets/villa-timber.webp';
+import villaCourtyard from '../assets/villa-courtyard.webp';
+import villaInterior from '../assets/villa-interior.webp';
+import villaTerrace from '../assets/villa-terrace.webp';
 
 function ArchitecturalCard({ image, title, location, sheet, aspectClass, property, stagger = 0, onSelect }) {
   const [detailNum, sheetCode] = sheet.split('/');
@@ -14,23 +14,20 @@ function ArchitecturalCard({ image, title, location, sheet, aspectClass, propert
       className="blueprint-card"
       data-liquid="card"
       data-liquid-stagger={stagger}
-      role="button"
-      tabIndex={0}
-      onClick={() => onSelect(property)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onSelect(property);
-        }
-      }}
     >
-      <div className={`blueprint-media ${aspectClass}`}>
-        <img src={image} alt={title} loading="lazy" decoding="async" />
-      </div>
-      <div className="blueprint-caption">
-        <h3 className="blueprint-card-title">{title}</h3>
-        <p className="blueprint-card-loc">{location}</p>
-      </div>
+      <button
+        type="button"
+        className="card-hit-btn"
+        onClick={() => onSelect(property)}
+      >
+        <div className={`blueprint-media ${aspectClass}`}>
+          <img src={image} alt={title} loading="lazy" decoding="async" />
+        </div>
+        <div className="blueprint-caption">
+          <h3 className="blueprint-card-title">{title}</h3>
+          <p className="blueprint-card-loc">{location}</p>
+        </div>
+      </button>
     </article>
   );
 }

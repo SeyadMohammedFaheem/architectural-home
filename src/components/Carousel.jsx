@@ -297,13 +297,30 @@ export default function Carousel({ items }) {
       });
 
       renderer.render(scene, camera);
-      rafId = requestAnimationFrame(animate);
+      if (inView) {
+        rafId = requestAnimationFrame(animate);
+      } else {
+        rafId = 0;
+      }
     };
+
+    let inView = true;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView && !rafId) {
+          rafId = requestAnimationFrame(animate);
+        }
+      },
+      { threshold: 0.01 }
+    );
+    io.observe(wrapper);
 
     rafId = requestAnimationFrame(animate);
 
     return () => {
       cancelAnimationFrame(rafId);
+      io.disconnect();
       ro.disconnect();
       baseGeo.dispose();
       meshes.forEach((m) => m.material.dispose());
@@ -344,7 +361,7 @@ export default function Carousel({ items }) {
   };
 
   return (
-    <div
+    <section
       ref={wrapperRef}
       className={`strip-wrapper ${isDraggingUI ? 'dragging' : ''}`}
       aria-label="Featured architectural gallery"
@@ -354,6 +371,6 @@ export default function Carousel({ items }) {
       onPointerCancel={handlePointerEnd}
     >
       <canvas ref={canvasRef} className="strip-canvas" />
-    </div>
+    </section>
   );
 }

@@ -194,40 +194,33 @@ export default function ResidencesPage({ onSelectProperty }) {
           ) : (
             <div className="catalog-grid">
               {filteredProperties.map((property) => (
-                <article
-                  key={property.id}
-                  className="catalog-card"
-                  role="button"
-                  tabIndex={0}
-                  onClick={(e) => {
-                    const media = e.currentTarget.querySelector('.catalog-card-media');
-                    onSelectProperty(property, media);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
+                <article key={property.id} className="catalog-card">
+                  <button
+                    type="button"
+                    className="card-hit-btn"
+                    onClick={(e) => {
                       const media = e.currentTarget.querySelector('.catalog-card-media');
                       onSelectProperty(property, media);
-                    }
-                  }}
-                >
-                  <div className="catalog-card-media">
-                    <img src={property.image} alt={property.title} loading="lazy" decoding="async" />
-                    <span className="catalog-card-tag">{property.category}</span>
-                  </div>
-                  <div className="catalog-card-body">
-                    <div className="catalog-card-top">
-                      <h2 className="catalog-card-title">{property.title}</h2>
-                      <span className="catalog-card-price">{property.price}</span>
+                    }}
+                  >
+                    <div className="catalog-card-media">
+                      <img src={property.image} alt={property.title} loading="lazy" decoding="async" />
+                      <span className="catalog-card-tag">{property.category}</span>
                     </div>
-                    <div className="catalog-card-meta">
-                      <span>{property.location}</span>
-                      <span>&middot;</span>
-                      <span>{property.beds} Beds</span>
-                      <span>&middot;</span>
-                      <span>{property.sqft} sq ft</span>
+                    <div className="catalog-card-body">
+                      <div className="catalog-card-top">
+                        <h2 className="catalog-card-title">{property.title}</h2>
+                        <span className="catalog-card-price">{property.price}</span>
+                      </div>
+                      <div className="catalog-card-meta">
+                        <span>{property.location}</span>
+                        <span>&middot;</span>
+                        <span>{property.beds} Beds</span>
+                        <span>&middot;</span>
+                        <span>{property.sqft} sq ft</span>
+                      </div>
                     </div>
-                  </div>
+                  </button>
                 </article>
               ))}
             </div>

@@ -27,7 +27,7 @@ export default function Navbar({ activePage, onHome, onAbout, onContact, onOpenR
           aria-label="Auren Home"
           onClick={(e) => handleLinkClick(e, onHome)}
         >
-          <img src={aurenLogo} alt="Auren" className="brand-logo" decoding="async" />
+          <img src={aurenLogo} alt="Auren" className="brand-logo" width={58} height={34} decoding="async" />
         </a>
 
         <div className="nav-right">
