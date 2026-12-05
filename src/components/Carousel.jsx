@@ -56,20 +56,25 @@ const FRAGMENT_SHADER = /* glsl */ `
     return (uv - 0.5) * scale + 0.5;
   }
 
-  vec3 sampleBlurred(sampler2D tex, vec2 uv, float blurAmount) {
-    if (blurAmount <= 0.0005) {
+  vec3 sampleOpticalWing(sampler2D tex, vec2 uv, float blurAmount, float chromaShift) {
+    if (blurAmount <= 0.0005 && chromaShift <= 0.0002) {
       return texture2D(tex, uv).rgb;
     }
     vec3 col = vec3(0.0);
-    col += texture2D(tex, uv + vec2(-blurAmount, -blurAmount)).rgb * 0.0947416;
-    col += texture2D(tex, uv + vec2(0.0, -blurAmount)).rgb * 0.118318;
-    col += texture2D(tex, uv + vec2(blurAmount, -blurAmount)).rgb * 0.0947416;
-    col += texture2D(tex, uv + vec2(-blurAmount, 0.0)).rgb * 0.118318;
-    col += texture2D(tex, uv).rgb * 0.147761;
-    col += texture2D(tex, uv + vec2(blurAmount, 0.0)).rgb * 0.118318;
-    col += texture2D(tex, uv + vec2(-blurAmount, blurAmount)).rgb * 0.0947416;
-    col += texture2D(tex, uv + vec2(0.0, blurAmount)).rgb * 0.118318;
-    col += texture2D(tex, uv + vec2(blurAmount, blurAmount)).rgb * 0.0947416;
+    float weights[5];
+    weights[0] = 0.12;
+    weights[1] = 0.22;
+    weights[2] = 0.32;
+    weights[3] = 0.22;
+    weights[4] = 0.12;
+
+    for (int i = 0; i < 5; i++) {
+      float offset = (float(i) - 2.0) * 0.5 * blurAmount;
+      float r = texture2D(tex, clamp(uv + vec2(offset + chromaShift, 0.0), 0.001, 0.999)).r;
+      float g = texture2D(tex, clamp(uv + vec2(offset, 0.0), 0.001, 0.999)).g;
+      float b = texture2D(tex, clamp(uv + vec2(offset - chromaShift, 0.0), 0.001, 0.999)).b;
+      col += vec3(r, g, b) * weights[i];
+    }
     return col;
   }
 
@@ -77,9 +82,11 @@ const FRAGMENT_SHADER = /* glsl */ `
     float planeAspect = uPlaneSize.x / uPlaneSize.y;
     vec2 uv = coverUv(vUv, planeAspect, max(uImageAspect, 0.1));
 
-    // Soft optical blur along curved left/right wings
-    float blurRadius = pow(vEdgeFactor, 1.5) * uEdgeBlur;
-    vec3 texColor = sampleBlurred(uTexture, uv, blurRadius);
+    // Horizontal directional blur + subtle optical chromatic aberration on curved wings
+    float edgePow = pow(vEdgeFactor, 1.45);
+    float blurRadius = edgePow * uEdgeBlur;
+    float chromaShift = pow(vEdgeFactor, 1.65) * 0.0085;
+    vec3 texColor = sampleOpticalWing(uTexture, uv, blurRadius, chromaShift);
 
     // Anti-aliased rounded card mask in pixel coordinates
     vec2 halfSize = uPlaneSize * 0.5;
@@ -179,7 +186,7 @@ export default function Carousel({ items }) {
           uPlaneSize: { value: new THREE.Vector2(340, 360) },
           uImageAspect: { value: texEntry.aspect },
           uCornerRadius: { value: 22 },
-          uEdgeBlur: { value: 0.011 },
+          uEdgeBlur: { value: 0.022 },
           uFlatHalfW: { value: 260 },
           uCurveSpan: { value: 420 },
           uCurveDepth: { value: 155 },
@@ -233,7 +240,7 @@ export default function Carousel({ items }) {
           ? stride * 0.95
           : cardW * 0.54;
       const curveSpan = Math.max(120, w * 0.5 - flatHalfW);
-      const curveDepth = isDesktop ? 165 : w >= 768 ? 140 : 105;
+      const curveDepth = isDesktop ? 215 : w >= 768 ? 165 : 120;
 
       layout = {
         width: w,

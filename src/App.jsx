@@ -215,43 +215,23 @@ export default function App() {
               <span className="about-label">About</span>
               <div className="about-body">
                 <h2 className="about-statement">
-                  We create residences where architecture, light, and material come
-                  together to shape a quieter way of living.
+                  Auren is an architectural residence practice crafting calm, intentional
+                  homes shaped by light, stone, and quiet living.
                 </h2>
 
-                <div className="about-details-cols">
-                  <p className="about-detail-copy">
-                    Established in 1981 between Mallorca and Big Sur, Auren curates landmark
-                    coastal, desert, and cliffside homes—studying solar orientation, regional
-                    quarry stone, and acoustic calm across every elevation.
-                  </p>
-                  <p className="about-detail-copy">
-                    Working alongside independent ateliers including Studio Solis, Kestrel
-                    Architecture, and Atelier Moura, we steward private off-market transfers
-                    and bespoke site commissions built to endure.
-                  </p>
-                </div>
-
-                <div className="about-meta-strip">
-                  <div className="about-meta-item">
-                    <span className="about-meta-key">Established</span>
-                    <span className="about-meta-val">1981</span>
+                <div className="about-stats-row">
+                  <div className="about-stat-item">
+                    <span className="about-stat-num">45+</span>
+                    <span className="about-stat-label">Years in practice</span>
                   </div>
-                  <div className="about-meta-item">
-                    <span className="about-meta-key">Studios</span>
-                    <span className="about-meta-val">Mallorca &amp; Big Sur</span>
+                  <div className="about-stat-item">
+                    <span className="about-stat-num">120+</span>
+                    <span className="about-stat-label">Residences placed</span>
                   </div>
-                  <div className="about-meta-item">
-                    <span className="about-meta-key">Placement</span>
-                    <span className="about-meta-val">Private &amp; Off-Market</span>
+                  <div className="about-stat-item">
+                    <span className="about-stat-num">94%</span>
+                    <span className="about-stat-label">Private placements</span>
                   </div>
-                  <button
-                    type="button"
-                    className="btn-ghost"
-                    onClick={openAboutPage}
-                  >
-                    Read our story
-                  </button>
                 </div>
               </div>
             </div>
