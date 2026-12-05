@@ -12,7 +12,9 @@ import {
   Compass,
   PenTool,
   Check,
+  MoveHorizontal,
 } from 'lucide-react';
+import building360Video from '../assets/building-360.webm';
 
 export default function PropertyDetail({
   property,
@@ -25,14 +27,20 @@ export default function PropertyDetail({
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [activeTab, setActiveTab] = useState('design');
   const [viewingRequested, setViewingRequested] = useState(false);
+  const [is360Mode, setIs360Mode] = useState(false);
+  const [progress360, setProgress360] = useState(0);
   const [ghostRect, setGhostRect] = useState(null);
   const [ghostFlying, setGhostFlying] = useState(false);
   const mainMediaRef = useRef(null);
+  const videoRef = useRef(null);
+  const drag360Ref = useRef({ active: false, startX: 0, startProgress: 0 });
 
   useEffect(() => {
     setActiveImageIdx(0);
     setActiveTab('design');
     setViewingRequested(false);
+    setIs360Mode(false);
+    setProgress360(0);
     if (expandSource) {
       window.scrollTo(0, 0);
     } else {
@@ -97,6 +105,41 @@ export default function PropertyDetail({
     setActiveImageIdx((prev) => (prev + 1) % gallery.length);
   };
 
+  const seek360 = (nextVal) => {
+    const clamped = Math.max(0, Math.min(1, nextVal));
+    setProgress360(clamped);
+    const video = videoRef.current;
+    if (video && Number.isFinite(video.duration) && video.duration > 0) {
+      video.currentTime = clamped * video.duration;
+    }
+  };
+
+  const handle360PointerDown = (e) => {
+    drag360Ref.current = {
+      active: true,
+      startX: e.clientX,
+      startProgress: progress360,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handle360PointerMove = (e) => {
+    if (!drag360Ref.current.active) return;
+    const width = e.currentTarget.clientWidth || 400;
+    const delta = (e.clientX - drag360Ref.current.startX) / width;
+    let next = (drag360Ref.current.startProgress + delta) % 1;
+    if (next < 0) next += 1;
+    seek360(next);
+  };
+
+  const handle360PointerUp = (e) => {
+    if (!drag360Ref.current.active) return;
+    drag360Ref.current.active = false;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
+
   const currentIdx = allProperties.findIndex((p) => p.id === property.id);
   const prevProperty = allProperties[(currentIdx - 1 + allProperties.length) % allProperties.length];
   const nextProperty = allProperties[(currentIdx + 1) % allProperties.length];
@@ -129,33 +172,76 @@ export default function PropertyDetail({
               className="detail-main-media"
               style={{ opacity: ghostRect ? 0 : 1 }}
             >
-              <img
-                src={gallery[activeImageIdx]}
-                alt={`${property.title} — view ${activeImageIdx + 1}`}
-                className="detail-main-img"
-                fetchPriority="high"
-                decoding="async"
-              />
+              {is360Mode ? (
+                <video
+                  ref={videoRef}
+                  src={property.video360 ?? building360Video}
+                  muted
+                  playsInline
+                  preload="metadata"
+                  className="detail-main-img detail-360-video"
+                  onLoadedMetadata={() => seek360(progress360)}
+                  onPointerDown={handle360PointerDown}
+                  onPointerMove={handle360PointerMove}
+                  onPointerUp={handle360PointerUp}
+                  onPointerCancel={handle360PointerUp}
+                />
+              ) : (
+                <img
+                  src={gallery[activeImageIdx]}
+                  alt={`${property.title} — view ${activeImageIdx + 1}`}
+                  className="detail-main-img"
+                  fetchPriority="high"
+                  decoding="async"
+                />
+              )}
 
-              <div className="detail-slider-controls">
-                <button
-                  type="button"
-                  className="detail-slider-btn"
-                  onClick={handlePrev}
-                  aria-label="Previous image"
-                >
-                  <ChevronLeft size={18} strokeWidth={1.6} />
-                </button>
-                <span className="detail-slider-divider" />
-                <button
-                  type="button"
-                  className="detail-slider-btn"
-                  onClick={handleNext}
-                  aria-label="Next image"
-                >
-                  <ChevronRight size={18} strokeWidth={1.6} />
-                </button>
-              </div>
+              <button
+                type="button"
+                className={`detail-360-toggle ${is360Mode ? 'active' : ''}`}
+                onClick={() => setIs360Mode((prev) => !prev)}
+              >
+                <MoveHorizontal size={14} strokeWidth={1.75} />
+                <span>{is360Mode ? 'Photos' : '360° View'}</span>
+              </button>
+
+              {!is360Mode && (
+                <div className="detail-slider-controls">
+                  <button
+                    type="button"
+                    className="detail-slider-btn"
+                    onClick={handlePrev}
+                    aria-label="Previous image"
+                  >
+                    <ChevronLeft size={18} strokeWidth={1.6} />
+                  </button>
+                  <span className="detail-slider-divider" />
+                  <button
+                    type="button"
+                    className="detail-slider-btn"
+                    onClick={handleNext}
+                    aria-label="Next image"
+                  >
+                    <ChevronRight size={18} strokeWidth={1.6} />
+                  </button>
+                </div>
+              )}
+              {is360Mode && (
+                <div className="detail-360-bar">
+                  <span className="detail-360-label">DRAG 360°</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.001}
+                    value={progress360}
+                    onChange={(e) => seek360(parseFloat(e.target.value))}
+                    className="detail-360-range"
+                    aria-label="Drag to rotate 360 degree building view"
+                  />
+                  <span className="detail-360-deg">{Math.round(progress360 * 360)}°</span>
+                </div>
+              )}
             </div>
 
             <div className="detail-thumbs" role="tablist" aria-label="Residence photo gallery">
@@ -164,9 +250,12 @@ export default function PropertyDetail({
                   key={`${property.id}-thumb-${idx}`}
                   type="button"
                   role="tab"
-                  aria-selected={activeImageIdx === idx}
-                  className={`detail-thumb ${activeImageIdx === idx ? 'active' : ''}`}
-                  onClick={() => setActiveImageIdx(idx)}
+                  aria-selected={!is360Mode && activeImageIdx === idx}
+                  className={`detail-thumb ${!is360Mode && activeImageIdx === idx ? 'active' : ''}`}
+                  onClick={() => {
+                    setIs360Mode(false);
+                    setActiveImageIdx(idx);
+                  }}
                 >
                   <img src={imgSrc} alt={`${property.title} thumbnail ${idx + 1}`} />
                 </button>

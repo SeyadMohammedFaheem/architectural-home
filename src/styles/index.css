@@ -3701,3 +3701,105 @@ img {
   object-fit: cover;
   display: block;
 }
+
+/* 360 Video Orbit & Drag Scrubber Bar */
+.detail-360-video {
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.detail-360-toggle {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(245, 242, 237, 0.22);
+  background: rgba(11, 10, 9, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.detail-360-toggle:hover,
+.detail-360-toggle.active {
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  border-color: var(--text-primary);
+}
+
+.detail-360-bar {
+  position: absolute;
+  inset: auto clamp(8px, 2vw, 16px) clamp(8px, 2vw, 16px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(11, 10, 9, 0.82);
+}
+
+.detail-360-label,
+.detail-360-deg {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: #bdb7ae;
+  white-space: nowrap;
+}
+
+.detail-360-deg {
+  min-width: 36px;
+  text-align: right;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-360-range {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 2px;
+  background: rgba(245, 242, 237, 0.22);
+  border-radius: 9999px;
+  outline: none;
+  cursor: grab;
+}
+
+.detail-360-range:active {
+  cursor: grabbing;
+}
+
+.detail-360-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  border: 2px solid var(--bg-primary);
+  cursor: grab;
+}
+
+.detail-360-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  border: 2px solid var(--bg-primary);
+  cursor: grab;
+}

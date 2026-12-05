@@ -4,6 +4,7 @@ import villaTimber from '../assets/villa-timber.webp';
 import villaCourtyard from '../assets/villa-courtyard.webp';
 import villaInterior from '../assets/villa-interior.webp';
 import villaTerrace from '../assets/villa-terrace.webp';
+import horizonPavilionVideo from '../assets/building-2.webm';
 
 export const PROPERTIES = [
   {
@@ -61,6 +62,7 @@ export const PROPERTIES = [
     year: '2024',
     exposure: 'West Desert Range',
     image: villaCantilever,
+    video360: horizonPavilionVideo,
     gallery: [villaCantilever, villaTerrace, villaInterior, villaCourtyard, villaCurve],
     summary:
       'A weightless limestone and glass composition anchored into the desert floor. Twin cantilevered volumes frame uninterrupted views across the San Jacinto range.',
